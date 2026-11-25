@@ -1,0 +1,59 @@
+<ui:composition template="/WEB-INF/template/main.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="bundles">
+        <f:loadBundle basename="org.com.recipes.cuisine.view.i18n.messages" var="cuisineMessages"/>
+    </ui:define>
+
+    <ui:define name="title">#{cuisineMessages['list.title']}</ui:define>
+    <ui:define name="content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">#{cuisineMessages['list.title']}</h1>
+            <h:link outcome="/cuisines/cuisineCreate" value="#{cuisineMessages['list.add']}" styleClass="btn btn-dark btn-sm"
+                    rendered="#{facesContext.externalContext.isUserInRole('ADMIN')}"/>
+        </div>
+
+        <h:form id="cuisines">
+            <h:panelGroup rendered="#{empty cuisineListView.cuisines.collection}">
+                <p class="text-muted">#{cuisineMessages['list.empty']}</p>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" rendered="#{not empty cuisineListView.cuisines.collection}">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>#{cuisineMessages['name']}</th>
+                        <th>#{cuisineMessages['continent']}</th>
+                        <th>#{cuisineMessages['spicy']}</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <ui:repeat value="#{cuisineListView.cuisines.collection}" var="cuisine">
+                        <tr>
+                            <td>
+                                <h:link outcome="/cuisines/cuisineView" value="#{cuisine.name}">
+                                    <f:param name="id" value="#{cuisine.id}"/>
+                                </h:link>
+                            </td>
+                            <td>#{cuisine.continent}</td>
+                            <td>#{cuisine.spicy ? messages['yes'] : messages['no']}</td>
+                            <td class="text-end">
+                                <h:commandButton value="#{messages['delete']}" styleClass="btn btn-sm btn-outline-danger"
+                                                 rendered="#{facesContext.externalContext.isUserInRole('ADMIN')}"
+                                                 action="#{cuisineListView.deleteAction(cuisine.id)}"
+                                                 onclick="return confirm('#{cuisineMessages['list.delete.confirm']}');">
+                                    <f:ajax render="@form"/>
+                                </h:commandButton>
+                            </td>
+                        </tr>
+                    </ui:repeat>
+                    </tbody>
+                </table>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>

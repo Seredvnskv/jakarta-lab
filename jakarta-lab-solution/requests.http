@@ -1,0 +1,90 @@
+@api = http://localhost:9080/api
+
+### Get all cuisines
+GET {{api}}/cuisines
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+
+> {% client.global.set("cuisineId", response.body.collection[0].id); %}
+
+### Create a cuisine
+POST {{api}}/cuisines
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+Content-Type: application/json
+
+{
+  "name": "Georgian",
+  "continent": "Asia",
+  "spicy": true
+}
+
+### Get recipes
+GET {{api}}/recipes
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+
+### Create a recipe
+POST {{api}}/recipes
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+Content-Type: application/json
+
+{
+  "cuisine": "{{cuisineId}}",
+  "title": "Gołąbki",
+  "vegetarian": false,
+  "difficulty": "Medium",
+  "servings": 6,
+  "calories": 420,
+  "ingredients": ["white cabbage", "minced pork", "rice", "onion", "tomato sauce"]
+}
+
+> {% client.global.set("recipeId", response.body.id); %}
+
+### Update own recipe
+PATCH {{api}}/recipes/{{recipeId}}
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+Content-Type: application/json
+
+{
+  "title": "Gołąbki - updated",
+  "servings": 8
+}
+
+### Get recipes
+GET {{api}}/recipes
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+
+> {% client.global.set("otherRecipeId", response.body.collection.find(r => r.title === "Spaghetti carbonara").id); %}
+
+### Get someone else's recipe
+GET {{api}}/recipes/{{otherRecipeId}}
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+
+### Create a cuisine
+POST {{api}}/cuisines
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+Content-Type: application/json
+
+{
+  "name": "Georgian",
+  "continent": "asia",
+  "spicy": true
+}
+
+> {% client.global.set("newCuisineId", response.body.id); %}
+
+### Delete the cuisine
+DELETE {{api}}/cuisines/{{newCuisineId}}
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+
+### Update ciri's recipe
+PATCH {{api}}/recipes/{{recipeId}}
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}
+Content-Type: application/json
+
+{
+  "difficulty": "hard"
+}
+
+### Delete ciri's recipe
+DELETE {{api}}/recipes/{{recipeId}}
+
+Authorization: Bearer {{$auth.token("jakarta-lab-auth")}}

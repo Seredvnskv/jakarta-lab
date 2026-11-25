@@ -1,0 +1,91 @@
+<ui:composition template="/WEB-INF/template/main.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:pt="jakarta.faces.passthrough"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="bundles">
+        <f:loadBundle basename="org.com.recipes.chat.view.i18n.messages" var="chatMessages"/>
+    </ui:define>
+
+    <ui:define name="title">#{chatMessages['title']}</ui:define>
+
+    <ui:define name="content">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h1 class="h5 mb-0">#{chatMessages['title']}</h1>
+                        <span class="small text-muted">
+                            #{chatMessages['logged.as']}
+                            <strong><h:outputText value="#{facesContext.externalContext.userPrincipal.name}"/></strong>
+                        </span>
+                    </div>
+
+                    <div id="chatMessages" class="card-body bg-body-tertiary"
+                         style="height: 350px; overflow-y: auto;" role="log" aria-live="polite">
+                        <p id="chatEmpty" class="text-muted text-center my-5">#{chatMessages['empty']}</p>
+                    </div>
+
+                    <div class="card-footer">
+                        <h:form id="chatForm">
+                            <h:messages id="feedback" styleClass="alert alert-danger list-unstyled py-2 mb-2"
+                                        rendered="#{facesContext.validationFailed}"/>
+
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-3">
+                                    <h:outputLabel for="recipient" value="#{chatMessages['recipient']}" styleClass="form-label small mb-1"/>
+                                    <h:selectOneMenu id="recipient" value="#{chatView.to}" styleClass="form-select">
+                                        <f:selectItem itemLabel="#{chatMessages['recipient.everyone']}" itemValue="#{null}"
+                                                      noSelectionOption="true"/>
+                                        <f:selectItems value="#{chatView.usernames}" var="username"
+                                                       itemLabel="#{username}" itemValue="#{username}"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="col-md-7">
+                                    <h:outputLabel for="messageInput" value="#{chatMessages['message']}" styleClass="form-label small mb-1"/>
+                                    <h:inputTextarea id="messageInput" value="#{chatView.text}" rows="1" required="true"
+                                                     requiredMessage="#{chatMessages['message.required']}"
+                                                     styleClass="form-control" pt:placeholder="#{chatMessages['message.placeholder']}"/>
+                                </div>
+                                <div class="col-md-2 d-grid">
+                                    <h:commandButton value="#{chatMessages['send']}" action="#{chatView.sendMessage()}" styleClass="btn btn-dark">
+                                        <f:ajax execute="@form" render="@form"/>
+                                    </h:commandButton>
+                                </div>
+                            </div>
+                        </h:form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h:outputScript>
+            function receiveMessage(message) {
+                const container = document.getElementById("chatMessages");
+                const empty = document.getElementById("chatEmpty");
+                if (empty) {
+                    empty.remove();
+                }
+
+                const row = document.createElement("div");
+                row.className = "mb-2 p-2 bg-white border rounded";
+
+                const sender = document.createElement("strong");
+                sender.textContent = message.from + ": ";
+
+                const text = document.createElement("span");
+                text.textContent = message.text;
+
+                row.appendChild(sender);
+                row.appendChild(text);
+                container.appendChild(row);
+
+                container.scrollTop = container.scrollHeight;
+            }
+        </h:outputScript>
+
+        <f:websocket channel="chat" user="#{facesContext.externalContext.userPrincipal.name}" onmessage="receiveMessage"/>
+    </ui:define>
+</ui:composition>

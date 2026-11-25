@@ -1,0 +1,42 @@
+<ui:composition template="/WEB-INF/template/main.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="bundles">
+        <f:loadBundle basename="org.com.recipes.cuisine.view.i18n.messages" var="cuisineMessages"/>
+    </ui:define>
+
+    <ui:define name="title">#{cuisineMessages['create.title']}</ui:define>
+    <ui:define name="content">
+        <h1 class="h3 mb-3">#{cuisineMessages['create.title']}</h1>
+
+        <h:form id="cuisine" styleClass="col-lg-6">
+            <h:messages styleClass="alert alert-danger list-unstyled" rendered="#{facesContext.validationFailed}"/>
+
+            <div class="mb-3">
+                <h:outputLabel for="name" value="#{cuisineMessages['name']}" styleClass="form-label"/>
+                <h:inputText id="name" value="#{cuisineCreate.name}" styleClass="form-control" required="true"
+                             requiredMessage="#{cuisineMessages['name.required']}" label="#{cuisineMessages['name']}">
+                    <f:validateLength minimum="3" maximum="50"/>
+                </h:inputText>
+            </div>
+
+            <div class="mb-3">
+                <h:outputLabel for="continent" value="#{cuisineMessages['continent']}" styleClass="form-label"/>
+                <h:selectOneMenu id="continent" value="#{cuisineCreate.continent}" styleClass="form-select">
+                    <f:selectItems value="#{cuisineCreate.continents}"/>
+                </h:selectOneMenu>
+            </div>
+
+            <div class="form-check mb-3">
+                <h:selectBooleanCheckbox id="spicy" value="#{cuisineCreate.spicy}" styleClass="form-check-input"/>
+                <h:outputLabel for="spicy" value="#{cuisineMessages['spicy']}" styleClass="form-check-label"/>
+            </div>
+
+            <h:commandButton value="#{messages['save']}" action="#{cuisineCreate.saveAction()}" styleClass="btn btn-dark me-1"/>
+            <h:link outcome="/cuisines/cuisineList" value="#{messages['cancel']}" styleClass="btn btn-outline-dark"/>
+        </h:form>
+    </ui:define>
+</ui:composition>

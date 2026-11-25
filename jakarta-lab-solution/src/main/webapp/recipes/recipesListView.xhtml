@@ -1,0 +1,67 @@
+<ui:composition template="/WEB-INF/template/main.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="bundles">
+        <f:loadBundle basename="org.com.recipes.recipe.view.i18n.messages" var="recipeMessages"/>
+    </ui:define>
+
+    <ui:define name="title">#{messages['nav.recipes']}</ui:define>
+    <ui:define name="content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">
+                #{facesContext.externalContext.isUserInRole('ADMIN') ? recipeMessages['list.all'] : recipeMessages['list.my']}
+            </h1>
+            <h:link outcome="/recipes/recipeCreate" value="#{recipeMessages['list.add']}" styleClass="btn btn-dark btn-sm"/>
+        </div>
+
+        <h:form id="recipes">
+            <h:panelGroup rendered="#{empty recipesListView.recipes.collection}">
+                <p class="text-muted">#{recipeMessages['list.empty']}</p>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" rendered="#{not empty recipesListView.recipes.collection}">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>#{recipeMessages['title']}</th>
+                        <th>#{recipeMessages['difficulty']}</th>
+                        <th>#{recipeMessages['servings']}</th>
+                        <th>#{recipeMessages['calories']}</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <ui:repeat value="#{recipesListView.recipes.collection}" var="recipe">
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <h:link outcome="/recipes/recipeView" value="#{recipe.title}">
+                                        <f:param name="id" value="#{recipe.id}"/>
+                                    </h:link>
+                                    <h:panelGroup rendered="#{recipe.vegetarian}" styleClass="badge text-bg-success ms-1">#{recipeMessages['badge.vegetarian']}</h:panelGroup>
+                                </div>
+                            </td>
+                            <td>#{recipe.difficulty}</td>
+                            <td>#{recipe.servings}</td>
+                            <td>#{recipe.calories} #{recipeMessages['kcal']}</td>
+                            <td class="text-end">
+                                <h:link outcome="/recipes/recipeEdit" value="#{messages['edit']}" styleClass="btn btn-sm btn-outline-secondary me-1">
+                                    <f:param name="id" value="#{recipe.id}"/>
+                                </h:link>
+                                <h:commandButton value="#{messages['delete']}" styleClass="btn btn-sm btn-outline-danger"
+                                                 action="#{recipesListView.deleteAction(recipe.id)}"
+                                                 onclick="return confirm('#{recipeMessages['delete.confirm']}');">
+                                    <f:ajax render="@form"/>
+                                </h:commandButton>
+                            </td>
+                        </tr>
+                    </ui:repeat>
+                    </tbody>
+                </table>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>

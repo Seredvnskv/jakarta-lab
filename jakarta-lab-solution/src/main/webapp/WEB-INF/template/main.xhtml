@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="#{view.locale.language}"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+<f:view locale="#{languageConfig.locale}">
+    <ui:insert name="metadata"/>
+    <ui:insert name="bundles"/>
+    <h:head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <meta name="description" content="#{messages['app.description']}"/>
+        <title><ui:insert name="title">#{messages['app.name']}</ui:insert> - #{messages['app.name']}</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    </h:head>
+    <h:body styleClass="d-flex flex-column min-vh-100">
+
+        <nav class="navbar navbar-expand-md navbar-dark bg-dark">
+            <div class="container">
+                <h:link outcome="/index" styleClass="navbar-brand d-flex align-items-center gap-2">
+                    <h:graphicImage library="image" name="tandoor-recipes.svg" style="height:32px;width:32px;"/>
+                    <span>#{messages['app.name']}</span>
+                </h:link>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+                        aria-controls="nav" aria-expanded="false" aria-label="#{messages['nav.toggle']}">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="nav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><h:link outcome="/cuisines/cuisineList" styleClass="nav-link" value="#{messages['nav.cuisines']}"/></li>
+                        <li class="nav-item"><h:link outcome="/recipes/recipesListView" styleClass="nav-link" value="#{messages['nav.recipes']}"/></li>
+                        <h:panelGroup rendered="#{facesContext.externalContext.userPrincipal != null}">
+                            <li class="nav-item"><h:link outcome="/chat/chat" styleClass="nav-link" value="#{messages['nav.chat']}"/></li>
+                        </h:panelGroup>
+                        <ui:insert name="navigation"/>
+                    </ul>
+
+                    <h:link outcome="/cuisines/cuisineList" styleClass="btn btn-outline-light btn-sm" value="#{messages['login']}"
+                            rendered="#{facesContext.externalContext.userPrincipal == null}"/>
+
+                    <h:form styleClass="d-flex align-items-center gap-2 mb-0" rendered="#{facesContext.externalContext.userPrincipal != null}">
+                        <h:panelGroup rendered="#{loggedUserView.hasAvatar}" styleClass="position-relative d-inline-block">
+                            <img src="#{request.contextPath}/api/users/#{loggedUserView.id}/avatar" alt="#{loggedUserView.username}" class="rounded-circle" style="width: 2rem; height: 2rem; object-fit: cover;"/>
+                            <span class="position-absolute bottom-0 end-0 p-1 bg-success rounded-circle" role="img" aria-label="#{messages['online']}"></span>
+                        </h:panelGroup>
+                        <span class="navbar-text">
+                        #{messages['logged']}
+                        <h:outputText value="#{facesContext.externalContext.userPrincipal.name}"/>
+                    </span>
+                        <h:panelGroup rendered="#{facesContext.externalContext.isUserInRole('ADMIN')}" styleClass="badge text-bg-warning">#{messages['role.admin']}</h:panelGroup>
+                        <h:commandButton value="#{messages['logout']}" action="#{securityLogout.logoutAction()}" styleClass="btn btn-outline-light btn-sm"/>
+                    </h:form>
+                </div>
+            </div>
+            <h:form id="language" styleClass="me-3 mb-0">
+                <h:commandLink action="#{languageConfig.toggle()}" title="#{messages['language.switch']}">
+                    <h:graphicImage library="image" name="flag.svg" alt="#{messages['language']}"
+                                    styleClass="rounded-1" style="height: 1.25rem; width: auto;"/>
+                </h:commandLink>
+            </h:form>
+        </nav>
+
+        <main class="container my-4 flex-grow-1">
+            <ui:insert name="content"/>
+        </main>
+
+        <footer class="bg-dark text-light py-3 mt-auto">
+            <div class="container d-flex justify-content-between small">
+                <span>#{messages['footer.copyright']}</span>
+                <span>Sambor Seredyński</span>
+            </div>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </h:body>
+</f:view>
+</html>

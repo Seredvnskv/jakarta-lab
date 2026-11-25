@@ -1,0 +1,25 @@
+<ui:composition template="/WEB-INF/template/main.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets">
+    <ui:define name="title">#{messages['home.title']}</ui:define>
+    <ui:define name="content">
+        <div class="p-4 bg-body-tertiary rounded-3">
+            <h:panelGroup rendered="#{facesContext.externalContext.userPrincipal == null}">
+                <h2 class="h4">#{messages['home.hello']}</h2>
+                <p class="mb-0">#{messages['home.content']}</p>
+            </h:panelGroup>
+            <h:panelGroup layout="block" styleClass="d-flex align-items-center gap-4" rendered="#{facesContext.externalContext.userPrincipal != null}">
+                <h:panelGroup rendered="#{loggedUserView.hasAvatar}">
+                    <img src="#{request.contextPath}/api/users/#{loggedUserView.id}/avatar" alt="#{loggedUserView.username}" class="rounded-circle border shadow-sm" style="width: 8rem; height: 8rem; object-fit: cover;"/>
+                </h:panelGroup>
+                <h2 class="mb-0">
+                    <h:outputFormat value="#{messages['home.welcome']}">
+                        <f:param value="#{loggedUserView.username}"/>
+                    </h:outputFormat>
+                </h2>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>

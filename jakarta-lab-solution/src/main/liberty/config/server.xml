@@ -1,0 +1,51 @@
+<server description="jakarta-lab">
+    <featureManager>
+        <feature>servlet-6.1</feature>
+        <feature>persistence-3.2</feature>
+        <feature>jsonb-3.0</feature>
+        <feature>cdi-4.1</feature>
+        <feature>faces-4.1</feature>
+        <feature>restfulWS-4.0</feature>
+        <feature>enterpriseBeansLite-4.0</feature>
+        <feature>appSecurity-6.0</feature>
+        <feature>websocket-2.2</feature>
+    </featureManager>
+
+    <logging consoleLogLevel="INFO"/>
+
+    <webAppSecurity allowInMemoryIdentityStores="true"/>
+
+    <httpSession cookieName="RECIPESSESSIONID"/>
+
+    <variable name="runAs.user" defaultValue="admin-service"/>
+    <variable name="runAs.password" defaultValue="admin-service"/>
+    <basicRegistry id="basic" realm="BasicRealm">
+        <user name="${runAs.user}" password="${runAs.password}"/>
+    </basicRegistry>
+
+    <library id="h2Lib">
+        <fileset dir="${shared.resource.dir}/h2" includes="*.jar"/>
+    </library>
+
+    <dataSource jndiName="jdbc/recipes">
+        <jdbcDriver libraryRef="h2Lib"/>
+        <properties url="jdbc:h2:file:/tmp/recipes;AUTO_SERVER=TRUE" user="admin" password="password"/>
+    </dataSource>
+
+    <httpEndpoint id="defaultHttpEndpoint" httpPort="9080" httpsPort="9443"/>
+
+    <webApplication location="jakarta-lab-solution.war" contextRoot="/">
+        <application-bnd>
+            <security-role name="ADMIN">
+                <group name="ADMIN" access-id="group:http://localhost:9090/ADMIN"/>
+                <group name="ADMIN" access-id="group:jdbc/recipes/ADMIN"/>
+                <user name="${runAs.user}" access-id="user:BasicRealm/${runAs.user}"/>
+                <run-as userid="${runAs.user}" password="${runAs.password}"/>
+            </security-role>
+            <security-role name="USER">
+                <group name="USER" access-id="group:http://localhost:9090/USER"/>
+                <group name="USER" access-id="group:jdbc/recipes/USER"/>
+            </security-role>
+        </application-bnd>
+    </webApplication>
+</server>

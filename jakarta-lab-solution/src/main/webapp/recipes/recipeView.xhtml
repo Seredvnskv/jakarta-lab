@@ -1,0 +1,52 @@
+<ui:composition template="/WEB-INF/template/main.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="id" value="#{recipeView.id}"/>
+            <f:viewAction action="#{recipeView.init()}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="bundles">
+        <f:loadBundle basename="org.com.recipes.recipe.view.i18n.messages" var="recipeMessages"/>
+    </ui:define>
+
+    <ui:define name="title">#{recipeView.recipe.title}</ui:define>
+    <ui:define name="content">
+        <h:panelGroup layout="block" rendered="#{recipeView.recipe != null}" styleClass="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h3 card-title">
+                    #{recipeView.recipe.title}
+                    <h:panelGroup rendered="#{recipeView.recipe.vegetarian}" styleClass="badge text-bg-success ms-1 fs-6">#{recipeMessages['badge.vegetarian']}</h:panelGroup>
+                </h1>
+
+                <dl class="row mb-3">
+                    <dt class="col-sm-3">#{recipeMessages['difficulty']}</dt>
+                    <dd class="col-sm-9">#{recipeView.recipe.difficulty}</dd>
+                    <dt class="col-sm-3">#{recipeMessages['servings']}</dt>
+                    <dd class="col-sm-9">#{recipeView.recipe.servings}</dd>
+                    <dt class="col-sm-3">#{recipeMessages['calories']}</dt>
+                    <dd class="col-sm-9">#{recipeView.recipe.calories} #{recipeMessages['kcal']}</dd>
+                </dl>
+
+                <h2 class="h5">#{recipeMessages['ingredients']}</h2>
+                <ul>
+                    <ui:repeat value="#{recipeView.recipe.ingredients.collection}" var="ingredient">
+                        <li>#{ingredient}</li>
+                    </ui:repeat>
+                </ul>
+
+                <h:link outcome="/recipes/recipeEdit" value="#{messages['edit']}" styleClass="btn btn-dark btn-sm me-1">
+                    <f:param name="id" value="#{recipeView.recipe.id}"/>
+                </h:link>
+                <h:link outcome="/cuisines/cuisineView" value="#{recipeMessages['view.back']}" styleClass="btn btn-outline-dark btn-sm">
+                    <f:param name="id" value="#{recipeView.recipe.cuisine}"/>
+                </h:link>
+            </div>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>
