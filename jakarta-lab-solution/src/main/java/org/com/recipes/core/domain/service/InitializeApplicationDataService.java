@@ -1,7 +1,6 @@
-package org.com.recipes.core.service;
+package org.com.recipes.core.domain.service;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.annotation.security.RunAs;
 import jakarta.ejb.DependsOn;
 import jakarta.ejb.Singleton;
 import jakarta.ejb.Startup;

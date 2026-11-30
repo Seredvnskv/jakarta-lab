@@ -1,10 +1,13 @@
 package org.com.recipes.recipe.service;
 
+import jakarta.enterprise.inject.spi.CDI;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.com.recipes.core.domain.interceptor.Logged;
+import org.com.recipes.core.domain.interceptor.LoggingActions;
 import org.com.recipes.core.exception.impl.ForbiddenException;
 import org.com.recipes.core.exception.impl.InvalidArgumentException;
 import org.com.recipes.core.exception.impl.NotFoundException;
@@ -67,10 +70,12 @@ public class RecipeService {
         return recipeRepository.findById(id).map(this::checkAccess).map(recipeMapper::toDto);
     }
 
+    @Logged(LoggingActions.Create)
     public RecipeDto create(CreateRecipeDto dto) {
         return create(dto, currentUser.get());
     }
 
+    @Logged(LoggingActions.Create)
     public RecipeDto create(CreateRecipeDto dto, UserId authorId) {
         if (!currentUser.isAdmin()) {
             throw new ForbiddenException("Only an admin can create recipes for other users");
@@ -87,6 +92,7 @@ public class RecipeService {
         return recipeMapper.toDto(recipeRepository.save(recipe));
     }
 
+    @Logged(LoggingActions.Update)
     public RecipeDto update(RecipeId id, UpdateRecipeDto dto) {
         if (dto == null) {
             throw new InvalidArgumentException("Provided recipe is invalid");
@@ -107,6 +113,7 @@ public class RecipeService {
         return recipeMapper.toDto(recipeRepository.update(recipe));
     }
 
+    @Logged(LoggingActions.Delete)
     public void delete(RecipeId id) {
         checkAccess(findRecipe(id));
         recipeRepository.delete(id);

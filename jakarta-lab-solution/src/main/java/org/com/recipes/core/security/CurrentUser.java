@@ -7,7 +7,7 @@ import jakarta.inject.Inject;
 import jakarta.security.enterprise.SecurityContext;
 import jakarta.transaction.Transactional;
 import org.com.recipes.core.exception.impl.ForbiddenException;
-import org.com.recipes.core.service.RunAsAdminContext;
+import org.com.recipes.core.domain.service.RunAsAdminContext;
 import org.com.recipes.user.entity.User;
 import org.com.recipes.user.repository.UserRepository;
 

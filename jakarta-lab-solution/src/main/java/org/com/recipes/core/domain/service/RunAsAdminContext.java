@@ -1,4 +1,4 @@
-package org.com.recipes.core.service;
+package org.com.recipes.core.domain.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 

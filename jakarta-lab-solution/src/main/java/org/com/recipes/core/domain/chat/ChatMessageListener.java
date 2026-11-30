@@ -1,4 +1,4 @@
-package org.com.recipes.core.chat;
+package org.com.recipes.core.domain.chat;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;

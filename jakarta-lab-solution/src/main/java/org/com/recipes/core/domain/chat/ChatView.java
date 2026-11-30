@@ -1,13 +1,11 @@
-package org.com.recipes.core.chat;
+package org.com.recipes.core.domain.chat;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.event.Event;
-import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.security.enterprise.SecurityContext;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.com.recipes.user.service.UserService;
 

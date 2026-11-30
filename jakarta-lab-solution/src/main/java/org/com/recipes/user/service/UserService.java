@@ -11,7 +11,7 @@ import org.com.recipes.core.exception.impl.InvalidArgumentException;
 import org.com.recipes.core.exception.impl.NotFoundException;
 import org.com.recipes.core.representation.collection.CollectionRepresentation;
 import org.com.recipes.core.security.CurrentUser;
-import org.com.recipes.core.service.ImageService;
+import org.com.recipes.core.domain.service.ImageService;
 import org.com.recipes.user.dto.CreateUserDto;
 import org.com.recipes.user.dto.UpdateUserDto;
 import org.com.recipes.user.dto.UserDto;
