@@ -6,8 +6,8 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.com.recipes.core.exception.impl.NotFoundException;
 import org.com.recipes.core.representation.collection.UICollectionRepresentation;
-import org.com.recipes.core.ui.FacesErrors;
 import org.com.recipes.cuisine.dto.CuisineDto;
 import org.com.recipes.cuisine.entity.id.CuisineId;
 import org.com.recipes.cuisine.service.CuisineService;
@@ -40,7 +40,7 @@ public class CuisineView implements Serializable {
     }
 
     public void init() {
-        cuisine = FacesErrors.loadOrSendError(() -> cuisineService.find(CuisineId.from(id)).orElse(null));
+        cuisine = cuisineService.find(CuisineId.from(id)).orElseThrow(() -> new NotFoundException("Cuisine with id " + id + " not found"));
     }
 
     public UICollectionRepresentation<RecipeDto> getRecipes() {

@@ -1,4 +1,4 @@
-package org.com.recipes.core.ui;
+package org.com.recipes.core.ui.config;
 
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.context.FacesContext;

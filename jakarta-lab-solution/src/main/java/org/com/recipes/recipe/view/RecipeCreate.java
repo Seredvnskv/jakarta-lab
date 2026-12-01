@@ -6,6 +6,10 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import org.com.recipes.recipe.validator.ValidTitle;
 import org.com.recipes.cuisine.dto.CuisineDto;
 import org.com.recipes.cuisine.service.CuisineService;
 import org.com.recipes.recipe.dto.CreateRecipeDto;
@@ -27,10 +31,17 @@ public class RecipeCreate implements Serializable {
     private CuisineService cuisineService;
 
     private CuisineDto cuisine;
+    @ValidTitle
     private String title;
     private boolean vegetarian;
     private String difficulty = "Easy";
+    @NotNull
+    @Min(1)
+    @Max(20)
     private Integer servings;
+    @NotNull
+    @Min(1)
+    @Max(5000)
     private Integer calories;
     private String ingredients;
 

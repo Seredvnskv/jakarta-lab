@@ -26,7 +26,7 @@
             <div class="mb-3">
                 <h:outputLabel for="continent" value="#{cuisineMessages['continent']}" styleClass="form-label"/>
                 <h:selectOneMenu id="continent" value="#{cuisineCreate.continent}" styleClass="form-select">
-                    <f:selectItems value="#{cuisineCreate.continents}"/>
+                    <f:selectItems value="#{cuisineCreate.continents}" var="c" itemValue="#{c}" itemLabel="#{labels.continent(c)}"/>
                 </h:selectOneMenu>
             </div>
 

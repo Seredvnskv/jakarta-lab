@@ -29,7 +29,11 @@ public class RecipeMapper {
                 recipe.getCalories(),
                 CollectionRepresentation.of(recipe.getIngredients() != null
                         ? List.copyOf(recipe.getIngredients())
-                        : List.of())
+                        : List.of()),
+                recipe.getVersion(),
+                recipe.getCreated(),
+                recipe.getUpdated(),
+                recipe.getModified()
         );
     }
 

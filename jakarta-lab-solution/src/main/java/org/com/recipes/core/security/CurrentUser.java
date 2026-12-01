@@ -12,6 +12,7 @@ import org.com.recipes.user.entity.User;
 import org.com.recipes.user.repository.UserRepository;
 
 import java.security.Principal;
+import java.util.Optional;
 
 @ApplicationScoped
 @NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)
@@ -33,16 +34,28 @@ public class CurrentUser {
     }
 
     public boolean isLoggedIn() {
-        return securityContext.getCallerPrincipal() != null;
+        return username().isPresent();
+    }
+
+    /**
+     * Username of the caller. When running inside {@link RunAsAdminContext} without an authenticated caller
+     * (e.g. during application startup), the admin service user is used.
+     */
+    public Optional<String> username() {
+        Principal principal = securityContext.getCallerPrincipal();
+        if (principal != null) {
+            return Optional.of(principal.getName());
+        }
+        if (runAsAdminContext.isActive()) {
+            return Optional.of(RunAsAdminContext.USERNAME);
+        }
+        return Optional.empty();
     }
 
     @Transactional
     public User get() {
-        Principal principal = securityContext.getCallerPrincipal();
-        if (principal == null) {
-            throw new ForbiddenException("Not logged in");
-        }
-        return userRepository.findByUsername(principal.getName())
-                .orElseThrow(() -> new ForbiddenException("Logged in user " + principal.getName() + " does not exist"));
+        String username = username().orElseThrow(() -> new ForbiddenException("Not logged in"));
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new ForbiddenException("Logged in user " + username + " does not exist"));
     }
 }

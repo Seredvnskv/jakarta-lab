@@ -1,4 +1,4 @@
-package org.com.recipes.core.ui;
+package org.com.recipes.core.ui.config;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;

@@ -25,16 +25,13 @@
                 <h:outputLabel for="cuisine" value="#{recipeMessages['cuisine']}" styleClass="form-label"/>
                 <h:selectOneMenu id="cuisine" value="#{recipeCreate.cuisine}" converter="cuisineConverter" styleClass="form-select" required="true"
                                  requiredMessage="#{recipeMessages['cuisine.required']}">
-                    <f:selectItems value="#{recipeCreate.cuisines}" var="c" itemValue="#{c}" itemLabel="#{c.name} (#{c.continent})"/>
+                    <f:selectItems value="#{recipeCreate.cuisines}" var="c" itemValue="#{c}" itemLabel="#{labels.cuisine(c.name)} (#{labels.continent(c.continent)})"/>
                 </h:selectOneMenu>
             </div>
 
             <div class="mb-3">
                 <h:outputLabel for="title" value="#{recipeMessages['title']}" styleClass="form-label"/>
-                <h:inputText id="title" value="#{recipeCreate.title}" styleClass="form-control" required="true"
-                             requiredMessage="#{recipeMessages['title.required']}" label="#{recipeMessages['title']}">
-                    <f:validateLength minimum="3" maximum="200"/>
-                </h:inputText>
+                <h:inputText id="title" value="#{recipeCreate.title}" styleClass="form-control" label="#{recipeMessages['title']}"/>
             </div>
 
             <div class="form-check mb-3">
@@ -45,24 +42,18 @@
             <div class="mb-3">
                 <h:outputLabel for="difficulty" value="#{recipeMessages['difficulty']}" styleClass="form-label"/>
                 <h:selectOneMenu id="difficulty" value="#{recipeCreate.difficulty}" styleClass="form-select">
-                    <f:selectItems value="#{recipeCreate.difficulties}"/>
+                    <f:selectItems value="#{recipeCreate.difficulties}" var="d" itemValue="#{d}" itemLabel="#{labels.difficulty(d)}"/>
                 </h:selectOneMenu>
             </div>
 
             <div class="row mb-3">
                 <div class="col">
                     <h:outputLabel for="servings" value="#{recipeMessages['servings']}" styleClass="form-label"/>
-                    <h:inputText id="servings" value="#{recipeCreate.servings}" styleClass="form-control" required="true"
-                                 requiredMessage="#{recipeMessages['servings.required']}" label="#{recipeMessages['servings']}">
-                        <f:validateLongRange minimum="1" maximum="20"/>
-                    </h:inputText>
+                    <h:inputText id="servings" value="#{recipeCreate.servings}" styleClass="form-control" label="#{recipeMessages['servings']}"/>
                 </div>
                 <div class="col">
                     <h:outputLabel for="calories" value="#{recipeMessages['calories']}" styleClass="form-label"/>
-                    <h:inputText id="calories" value="#{recipeCreate.calories}" styleClass="form-control" required="true"
-                                 requiredMessage="#{recipeMessages['calories.required']}" label="#{recipeMessages['calories']}">
-                        <f:validateLongRange minimum="1" maximum="5000"/>
-                    </h:inputText>
+                    <h:inputText id="calories" value="#{recipeCreate.calories}" styleClass="form-control" label="#{recipeMessages['calories']}"/>
                 </div>
             </div>
 

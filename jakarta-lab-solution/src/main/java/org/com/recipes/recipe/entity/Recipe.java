@@ -5,8 +5,10 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 import org.com.recipes.cuisine.entity.Cuisine;
 import org.com.recipes.recipe.entity.id.RecipeId;
+import org.com.recipes.recipe.validator.ValidTitle;
 import org.com.recipes.user.entity.User;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -25,6 +27,25 @@ public class Recipe {
     @EqualsAndHashCode.Include
     private RecipeId id;
 
+    @Version
+    private int version;
+
+    private LocalDateTime created;
+
+    @PrePersist
+    private void created() {
+        this.created = LocalDateTime.now();
+    }
+
+    private LocalDateTime updated;
+
+    @PreUpdate
+    private void updated() {
+        this.updated = LocalDateTime.now();
+    }
+
+    private String modified;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cuisine_id", referencedColumnName = "id")
     @NotNull
@@ -35,8 +56,7 @@ public class Recipe {
     @NotNull
     private User author;
 
-    @NotBlank
-    @Size(min = 3, max = 200)
+    @ValidTitle
     private String title;
 
     private boolean vegetarian;

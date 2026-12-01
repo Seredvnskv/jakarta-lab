@@ -1,4 +1,6 @@
 package org.com.recipes.cuisine.dto;
 
-public record CuisineDto(String id, String name, String continent, boolean spicy) {
+import java.io.Serializable;
+
+public record CuisineDto(String id, String name, String continent, boolean spicy) implements Serializable {
 }

@@ -56,6 +56,16 @@ public class UserService {
         return userRepository.findById(id).map(this::checkAccess).map(userMapper::toDto);
     }
 
+    public Optional<UserId> findIdByUsername(String username) {
+        return userRepository.findByUsername(username).map(User::getId);
+    }
+
+    public boolean hasAvatar(String username) {
+        return username != null && userRepository.findByUsername(username)
+                .map(user -> user.getAvatar() != null)
+                .orElse(false);
+    }
+
     public UserDto create(CreateUserDto dto) {
         if (dto == null) {
             throw new InvalidArgumentException("Provided user is invalid");

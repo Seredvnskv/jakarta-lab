@@ -62,6 +62,9 @@
         </nav>
 
         <main class="container my-4 flex-grow-1">
+            <h:panelGroup id="globalMessages" layout="block">
+                <h:messages globalOnly="true" styleClass="alert alert-warning list-unstyled"/>
+            </h:panelGroup>
             <ui:insert name="content"/>
         </main>
 

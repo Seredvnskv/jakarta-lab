@@ -4,8 +4,8 @@ import jakarta.inject.Inject;
 import jakarta.interceptor.AroundInvoke;
 import jakarta.interceptor.Interceptor;
 import jakarta.interceptor.InvocationContext;
-import jakarta.security.enterprise.SecurityContext;
 import lombok.extern.java.Log;
+import org.com.recipes.core.security.CurrentUser;
 import org.com.recipes.recipe.dto.RecipeDto;
 import org.com.recipes.recipe.entity.id.RecipeId;
 
@@ -15,12 +15,12 @@ import org.com.recipes.recipe.entity.id.RecipeId;
 public class LoggingInterceptor {
 
     @Inject
-    private SecurityContext securityContext;
+    private CurrentUser currentUser;
 
     @AroundInvoke
     public Object aroundInvoke(final InvocationContext invocationContext) throws Exception {
         final String action = invocationContext.getMethod().getAnnotation(Logged.class).value();
-        final String user = securityContext.getCallerPrincipal().getName();
+        final String user = currentUser.username().orElse("anonymous");
         String resource = null;
 
         for (Object o : invocationContext.getParameters()) {

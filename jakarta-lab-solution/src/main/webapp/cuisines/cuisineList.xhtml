@@ -35,11 +35,11 @@
                     <ui:repeat value="#{cuisineListView.cuisines.collection}" var="cuisine">
                         <tr>
                             <td>
-                                <h:link outcome="/cuisines/cuisineView" value="#{cuisine.name}">
+                                <h:link outcome="/cuisines/cuisineView" value="#{labels.cuisine(cuisine.name)}">
                                     <f:param name="id" value="#{cuisine.id}"/>
                                 </h:link>
                             </td>
-                            <td>#{cuisine.continent}</td>
+                            <td>#{labels.continent(cuisine.continent)}</td>
                             <td>#{cuisine.spicy ? messages['yes'] : messages['no']}</td>
                             <td class="text-end">
                                 <h:commandButton value="#{messages['delete']}" styleClass="btn btn-sm btn-outline-danger"

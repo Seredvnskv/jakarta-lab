@@ -17,4 +17,7 @@
         </resource-bundle>
         <message-bundle>org.com.recipes.core.ui.i18n.faces</message-bundle>
     </application>
+    <factory>
+        <exception-handler-factory>org.com.recipes.core.ui.exception.DomainExceptionHandlerFactory</exception-handler-factory>
+    </factory>
 </faces-config>

@@ -1,5 +1,8 @@
 package org.com.recipes.user.repository;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -28,7 +31,11 @@ public class UserRepository implements RepositoryInterface<UserId, User> {
 
     @Override
     public Collection<User> findAll() {
-        return em.createQuery("select u from User u", User.class).getResultList();
+        CriteriaBuilder builder = em.getCriteriaBuilder();
+        CriteriaQuery<User> query = builder.createQuery(User.class);
+        Root<User> root = query.from(User.class);
+        query.select(root);
+        return em.createQuery(query).getResultList();
     }
 
     @Override
@@ -37,10 +44,11 @@ public class UserRepository implements RepositoryInterface<UserId, User> {
     }
 
     public Optional<User> findByUsername(String username) {
-        return em.createQuery("select u from User u where u.username = :username", User.class)
-                .setParameter("username", username)
-                .getResultStream()
-                .findFirst();
+        CriteriaBuilder builder = em.getCriteriaBuilder();
+        CriteriaQuery<User> query = builder.createQuery(User.class);
+        Root<User> root = query.from(User.class);
+        query.select(root).where(builder.equal(root.get("username"), username));
+        return Optional.ofNullable(em.createQuery(query).getSingleResult());
     }
 
     @Override

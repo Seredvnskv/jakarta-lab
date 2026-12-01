@@ -6,7 +6,7 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.com.recipes.core.ui.FacesErrors;
+import org.com.recipes.core.exception.impl.NotFoundException;
 import org.com.recipes.recipe.dto.RecipeDto;
 import org.com.recipes.recipe.entity.id.RecipeId;
 import org.com.recipes.recipe.service.RecipeService;
@@ -30,6 +30,6 @@ public class RecipeView {
     }
 
     public void init() {
-        recipe = FacesErrors.loadOrSendError(() -> recipeService.find(RecipeId.from(id)).orElse(null));
+        recipe = recipeService.find(RecipeId.from(id)).orElseThrow(() -> new NotFoundException("Recipe with id " + id + " not found"));
     }
 }

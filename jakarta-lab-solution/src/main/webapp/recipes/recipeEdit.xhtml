@@ -17,6 +17,45 @@
 
     <ui:define name="title">#{recipeMessages['edit.title']}</ui:define>
     <ui:define name="content">
+        <h:panelGroup layout="block" id="conflictPanel">
+            <h:panelGroup layout="block" id="conflict" rendered="#{recipeEdit.conflictDetected}" styleClass="mb-4">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>#{recipeMessages['title']}</th>
+                        <th>#{recipeMessages['vegetarian']}</th>
+                        <th>#{recipeMessages['difficulty']}</th>
+                        <th>#{recipeMessages['servings']}</th>
+                        <th>#{recipeMessages['calories']}</th>
+                        <th>#{recipeMessages['ingredients']}</th>
+                        <th>#{recipeMessages['version']}</th>
+                        <th>#{recipeMessages['updated']}</th>
+                        <th>#{recipeMessages['modified']}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>#{recipeEdit.conflict.title}</td>
+                        <td>#{recipeEdit.conflict.vegetarian ? messages['yes'] : messages['no']}</td>
+                        <td>#{labels.difficulty(recipeEdit.conflict.difficulty)}</td>
+                        <td>#{recipeEdit.conflict.servings}</td>
+                        <td>#{recipeEdit.conflict.calories} #{recipeMessages['kcal']}</td>
+                        <td>
+                            <ui:repeat value="#{recipeEdit.conflict.ingredients.collection}" var="ingredient" varStatus="s">#{ingredient}#{s.last ? '' : ', '}</ui:repeat>
+                        </td>
+                        <td>#{recipeEdit.conflict.version}</td>
+                        <td>
+                            <h:outputText value="#{recipeEdit.conflict.updated}">
+                                <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/>
+                            </h:outputText>
+                        </td>
+                        <td>#{recipeEdit.conflict.modified}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </h:panelGroup>
+        </h:panelGroup>
+
         <h1 class="h3 mb-3">#{recipeMessages['edit.title']}</h1>
 
         <h:form id="recipe" styleClass="col-lg-6">
@@ -24,10 +63,7 @@
 
             <div class="mb-3">
                 <h:outputLabel for="title" value="#{recipeMessages['title']}" styleClass="form-label"/>
-                <h:inputText id="title" value="#{recipeEdit.title}" styleClass="form-control" required="true"
-                             requiredMessage="#{recipeMessages['title.required']}" label="#{recipeMessages['title']}">
-                    <f:validateLength minimum="3" maximum="200"/>
-                </h:inputText>
+                <h:inputText id="title" value="#{recipeEdit.title}" styleClass="form-control" label="#{recipeMessages['title']}"/>
             </div>
 
             <div class="form-check mb-3">
@@ -38,22 +74,18 @@
             <div class="mb-3">
                 <h:outputLabel for="difficulty" value="#{recipeMessages['difficulty']}" styleClass="form-label"/>
                 <h:selectOneMenu id="difficulty" value="#{recipeEdit.difficulty}" styleClass="form-select">
-                    <f:selectItems value="#{recipeEdit.difficulties}"/>
+                    <f:selectItems value="#{recipeEdit.difficulties}" var="d" itemValue="#{d}" itemLabel="#{labels.difficulty(d)}"/>
                 </h:selectOneMenu>
             </div>
 
             <div class="row mb-3">
                 <div class="col">
                     <h:outputLabel for="servings" value="#{recipeMessages['servings']}" styleClass="form-label"/>
-                    <h:inputText id="servings" value="#{recipeEdit.servings}" styleClass="form-control" label="#{recipeMessages['servings']}">
-                        <f:validateLongRange minimum="1" maximum="20"/>
-                    </h:inputText>
+                    <h:inputText id="servings" value="#{recipeEdit.servings}" styleClass="form-control" label="#{recipeMessages['servings']}"/>
                 </div>
                 <div class="col">
                     <h:outputLabel for="calories" value="#{recipeMessages['calories']}" styleClass="form-label"/>
-                    <h:inputText id="calories" value="#{recipeEdit.calories}" styleClass="form-control" label="#{recipeMessages['calories']}">
-                        <f:validateLongRange minimum="1" maximum="5000"/>
-                    </h:inputText>
+                    <h:inputText id="calories" value="#{recipeEdit.calories}" styleClass="form-control" label="#{recipeMessages['calories']}"/>
                 </div>
             </div>
 
@@ -62,7 +94,17 @@
                 <h:inputTextarea id="ingredients" value="#{recipeEdit.ingredients}" styleClass="form-control" rows="7"/>
             </div>
 
-            <h:commandButton value="#{messages['save']}" action="#{recipeEdit.saveAction()}" styleClass="btn btn-dark me-1"/>
+            <h:commandButton value="#{messages['save']}" action="#{recipeEdit.saveAction()}" styleClass="btn btn-dark me-1"
+                             rendered="#{not recipeEdit.conflictDetected}"/>
+
+            <h:commandButton value="#{messages['save']}" action="#{recipeEdit.overwriteAction()}"
+                             styleClass="btn btn-danger me-1" rendered="#{recipeEdit.conflictDetected}"/>
+
+            <h:commandButton value="#{messages['load']}" action="#{recipeEdit.loadAction()}"
+                             styleClass="btn btn-primary me-1" rendered="#{recipeEdit.conflictDetected}">
+                <f:ajax render="@form :conflictPanel :globalMessages"/>
+            </h:commandButton>
+
             <h:link outcome="/recipes/recipeView" value="#{messages['cancel']}" styleClass="btn btn-outline-dark">
                 <f:param name="id" value="#{recipeEdit.id}"/>
             </h:link>

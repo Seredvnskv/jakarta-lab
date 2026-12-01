@@ -2,11 +2,12 @@ package org.com.recipes.core.representation.collection;
 
 import lombok.Getter;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Collection;
 
 @Getter
-public final class CollectionRepresentation<T> {
+public final class CollectionRepresentation<T> implements Serializable {
     private final Collection<T> collection;
     private final int size;
     private final LocalDateTime time;

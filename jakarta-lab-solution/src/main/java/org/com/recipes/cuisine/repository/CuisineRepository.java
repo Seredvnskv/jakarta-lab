@@ -1,5 +1,8 @@
 package org.com.recipes.cuisine.repository;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -27,7 +30,11 @@ public class CuisineRepository implements RepositoryInterface<CuisineId, Cuisine
 
     @Override
     public Collection<Cuisine> findAll() {
-        return em.createQuery("SELECT c FROM Cuisine c", Cuisine.class).getResultList();
+        CriteriaBuilder builder = em.getCriteriaBuilder();
+        CriteriaQuery<Cuisine> query = builder.createQuery(Cuisine.class);
+        Root<Cuisine> root = query.from(Cuisine.class);
+        query.select(root);
+        return em.createQuery(query).getResultList();
     }
 
     @Override

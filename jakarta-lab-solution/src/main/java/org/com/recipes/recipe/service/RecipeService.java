@@ -8,6 +8,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.com.recipes.core.domain.interceptor.Logged;
 import org.com.recipes.core.domain.interceptor.LoggingActions;
+import org.com.recipes.core.exception.impl.ConflictException;
 import org.com.recipes.core.exception.impl.ForbiddenException;
 import org.com.recipes.core.exception.impl.InvalidArgumentException;
 import org.com.recipes.core.exception.impl.NotFoundException;
@@ -18,6 +19,7 @@ import org.com.recipes.cuisine.entity.id.CuisineId;
 import org.com.recipes.cuisine.repository.CuisineRepository;
 import org.com.recipes.recipe.dto.CreateRecipeDto;
 import org.com.recipes.recipe.dto.RecipeDto;
+import org.com.recipes.recipe.dto.RecipeFilterDto;
 import org.com.recipes.recipe.dto.UpdateRecipeDto;
 import org.com.recipes.recipe.entity.Recipe;
 import org.com.recipes.recipe.entity.id.RecipeId;
@@ -58,6 +60,13 @@ public class RecipeService {
         return CollectionRepresentation.of(recipes.stream().map(recipeMapper::toDto).toList());
     }
 
+    public CollectionRepresentation<RecipeDto> findAllByFilter(RecipeFilterDto filterDto) {
+        Collection<Recipe> recipes = currentUser.isAdmin()
+                ? recipeRepository.findFilteredRecipes(filterDto, null)
+                : recipeRepository.findFilteredRecipes(filterDto, currentUser.get());
+        return CollectionRepresentation.of(recipes.stream().map(recipeMapper::toDto).toList());
+    }
+
     public CollectionRepresentation<RecipeDto> findAllByCuisine(CuisineId cuisineId) {
         Cuisine cuisine = findCuisine(cuisineId);
         Collection<Recipe> recipes = currentUser.isAdmin()
@@ -89,6 +98,7 @@ public class RecipeService {
         }
         Cuisine cuisine = findCuisine(CuisineId.from(dto.cuisine()));
         Recipe recipe = recipeMapper.toEntity(dto, cuisine, author);
+        recipe.setModified(currentUser.get().getUsername());
         return recipeMapper.toDto(recipeRepository.save(recipe));
     }
 
@@ -97,12 +107,14 @@ public class RecipeService {
         if (dto == null) {
             throw new InvalidArgumentException("Provided recipe is invalid");
         }
-
         Recipe recipe = checkAccess(findRecipe(id));
+        if (dto.version() != null && recipe.getVersion() != dto.version()) {
+            throw new ConflictException("Recipe " + id + " was modified by someone else");
+        }
         if (dto.author() != null && !currentUser.isAdmin()) {
             throw new ForbiddenException("Only an admin can change the author of a recipe");
         }
-
+        recipe.setModified(currentUser.get().getUsername());
         recipeMapper.updateEntity(dto, recipe);
         if (dto.cuisine() != null) {
             recipe.setCuisine(findCuisine(CuisineId.from(dto.cuisine())));

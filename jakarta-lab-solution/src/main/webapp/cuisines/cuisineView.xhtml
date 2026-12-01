@@ -16,12 +16,12 @@
         <f:loadBundle basename="org.com.recipes.recipe.view.i18n.messages" var="recipeMessages"/>
     </ui:define>
 
-    <ui:define name="title">#{cuisineView.cuisine.name}</ui:define>
+    <ui:define name="title">#{labels.cuisine(cuisineView.cuisine.name)}</ui:define>
     <ui:define name="content">
         <h:panelGroup layout="block" rendered="#{cuisineView.cuisine != null}">
             <div class="d-flex align-items-baseline gap-3 mb-3">
-                <h1 class="h3 mb-0">#{cuisineView.cuisine.name}</h1>
-                <span class="text-muted">#{cuisineView.cuisine.continent}</span>
+                <h1 class="h3 mb-0">#{labels.cuisine(cuisineView.cuisine.name)}</h1>
+                <span class="text-muted">#{labels.continent(cuisineView.cuisine.continent)}</span>
                 <h:panelGroup rendered="#{cuisineView.cuisine.spicy}" styleClass="badge text-bg-danger">#{cuisineMessages['badge.spicy']}</h:panelGroup>
             </div>
 
@@ -59,7 +59,7 @@
                                     </h:link>
                                     <h:panelGroup rendered="#{recipe.vegetarian}" styleClass="badge text-bg-success ms-1">#{recipeMessages['badge.vegetarian']}</h:panelGroup>
                                 </td>
-                                <td>#{recipe.difficulty}</td>
+                                <td>#{labels.difficulty(recipe.difficulty)}</td>
                                 <td>#{recipe.servings}</td>
                                 <td>#{recipe.calories} #{recipeMessages['kcal']}</td>
                                 <td class="text-end">

@@ -5,6 +5,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class RunAsAdminContext {
 
+    public static final String USERNAME = "admin-service";
+
     private static final ThreadLocal<Boolean> ACTIVE = ThreadLocal.withInitial(() -> false);
 
     public void runAs(Runnable action) {

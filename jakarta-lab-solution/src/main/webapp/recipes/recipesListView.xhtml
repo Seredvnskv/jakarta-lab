@@ -17,6 +17,63 @@
             <h:link outcome="/recipes/recipeCreate" value="#{recipeMessages['list.add']}" styleClass="btn btn-dark btn-sm"/>
         </div>
 
+        <h:form id="filter" styleClass="card card-body mb-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <h:outputLabel for="title-filter" value="#{recipeMessages['title']}" styleClass="form-label"/>
+                    <h:inputText id="title-filter" value="#{recipesListView.filter.title}" styleClass="form-control form-control-sm"/>
+                </div>
+
+                <div class="col-md-2">
+                    <h:outputLabel for="cuisine-filter" value="#{recipeMessages['cuisine']}" styleClass="form-label"/>
+                    <h:selectOneMenu id="cuisine-filter" value="#{recipesListView.filter.cuisine}" styleClass="form-select form-select-sm">
+                        <f:selectItem itemValue="" itemLabel="#{recipeMessages['filter.any']}" noSelectionOption="true"/>
+                        <f:selectItems value="#{recipesListView.cuisines}" var="c" itemValue="#{c.id}" itemLabel="#{labels.cuisine(c.name)}"/>
+                    </h:selectOneMenu>
+                </div>
+
+                <div class="col-md-2">
+                    <h:outputLabel for="vegetarian-filter" value="#{recipeMessages['vegetarian']}" styleClass="form-label"/>
+                    <h:selectOneMenu id="vegetarian-filter" value="#{recipesListView.filter.vegetarian}" styleClass="form-select form-select-sm">
+                        <f:selectItem itemValue="" itemLabel="#{recipeMessages['filter.any']}" noSelectionOption="true"/>
+                        <f:selectItem itemValue="#{true}" itemLabel="#{messages['yes']}"/>
+                        <f:selectItem itemValue="#{false}" itemLabel="#{messages['no']}"/>
+                    </h:selectOneMenu>
+                </div>
+
+                <div class="col-md-2">
+                    <h:outputLabel for="difficulty-filter" value="#{recipeMessages['difficulty']}" styleClass="form-label"/>
+                    <h:selectOneMenu id="difficulty-filter" value="#{recipesListView.filter.difficulty}" styleClass="form-select form-select-sm">
+                        <f:selectItem itemValue="#{null}" itemLabel="#{recipeMessages['filter.any']}" noSelectionOption="true"/>
+                        <f:selectItems value="#{recipesListView.difficulties}" var="d" itemValue="#{d}" itemLabel="#{labels.difficulty(d)}"/>
+                    </h:selectOneMenu>
+                </div>
+
+                <div class="col-md-1">
+                    <h:outputLabel for="servings-filter" value="#{recipeMessages['servings']}" styleClass="form-label"/>
+                    <h:inputText id="servings-filter" value="#{recipesListView.filter.servings}" styleClass="form-control form-control-sm"
+                                 label="#{recipeMessages['servings']}"/>
+                </div>
+
+                <div class="col-md-2">
+                    <h:outputLabel for="calories-filter" value="#{recipeMessages['calories']}" styleClass="form-label"/>
+                    <h:inputText id="calories-filter" value="#{recipesListView.filter.calories}" styleClass="form-control form-control-sm"
+                                 label="#{recipeMessages['calories']}"/>
+                </div>
+            </div>
+
+            <h:messages styleClass="text-danger small mt-2 mb-0"/>
+
+            <div class="mt-2">
+                <h:commandButton value="#{recipeMessages['filter.apply']}" action="#{recipesListView.filterAction}" styleClass="btn btn-sm btn-dark me-1">
+                    <f:ajax execute="@form" render="@form :recipes"/>
+                </h:commandButton>
+                <h:commandButton value="#{recipeMessages['filter.clear']}" action="#{recipesListView.clearAction}" styleClass="btn btn-sm btn-outline-secondary">
+                    <f:ajax execute="@this" render="@form :recipes"/>
+                </h:commandButton>
+            </div>
+        </h:form>
+
         <h:form id="recipes">
             <h:panelGroup rendered="#{empty recipesListView.recipes.collection}">
                 <p class="text-muted">#{recipeMessages['list.empty']}</p>
@@ -25,13 +82,16 @@
             <h:panelGroup layout="block" rendered="#{not empty recipesListView.recipes.collection}">
                 <table class="table table-hover align-middle">
                     <thead>
-                    <tr>
-                        <th>#{recipeMessages['title']}</th>
-                        <th>#{recipeMessages['difficulty']}</th>
-                        <th>#{recipeMessages['servings']}</th>
-                        <th>#{recipeMessages['calories']}</th>
-                        <th></th>
-                    </tr>
+                        <tr>
+                            <th>#{recipeMessages['title']}</th>
+                            <th>#{recipeMessages['difficulty']}</th>
+                            <th>#{recipeMessages['servings']}</th>
+                            <th>#{recipeMessages['calories']}</th>
+                            <th>#{recipeMessages['version']}</th>
+                            <th>#{recipeMessages['created']}</th>
+                            <th>#{recipeMessages['updated']}</th>
+                            <th>#{recipeMessages['modified']}</th>
+                        </tr>
                     </thead>
                     <tbody>
                     <ui:repeat value="#{recipesListView.recipes.collection}" var="recipe">
@@ -44,9 +104,28 @@
                                     <h:panelGroup rendered="#{recipe.vegetarian}" styleClass="badge text-bg-success ms-1">#{recipeMessages['badge.vegetarian']}</h:panelGroup>
                                 </div>
                             </td>
-                            <td>#{recipe.difficulty}</td>
+                            <td>#{labels.difficulty(recipe.difficulty)}</td>
                             <td>#{recipe.servings}</td>
                             <td>#{recipe.calories} #{recipeMessages['kcal']}</td>
+                            <td>#{recipe.version}</td>
+                            <td>
+                                <h:outputText value="#{recipe.created}">
+                                    <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/>
+                                </h:outputText>
+                            </td>
+                            <td>
+                                <h:outputText value="#{recipe.updated}">
+                                    <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/>
+                                </h:outputText>
+                            </td>
+                            <td>
+                                <h:panelGroup rendered="#{recipesListView.hasAvatar(recipe.modified)}">
+                                    <img src="#{request.contextPath}/api/users/#{recipesListView.provideModifiedUserId(recipe.modified)}/avatar" alt="#{recipe.modified}" title="#{recipe.modified}" class="rounded-circle" style="width: 2rem; height: 2rem; object-fit: cover;"/>
+                                </h:panelGroup>
+                                <h:panelGroup rendered="#{not recipesListView.hasAvatar(recipe.modified)}">
+                                    #{recipe.modified}
+                                </h:panelGroup>
+                            </td>
                             <td class="text-end">
                                 <h:link outcome="/recipes/recipeEdit" value="#{messages['edit']}" styleClass="btn btn-sm btn-outline-secondary me-1">
                                     <f:param name="id" value="#{recipe.id}"/>
